@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thylacine Vocabulary Exercise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .word-bank-item {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .word-bank-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .word-bank-item.selected {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #2563eb;
+        }
+        .blank {
+            display: inline-block;
+            min-width: 120px;
+            border-bottom: 2px solid #94a3b8;
+            margin: 0 4px;
+            padding: 0 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #1e40af;
+            cursor: pointer;
+        }
+        .blank:hover {
+            background-color: #f1f5f9;
+        }
+        .correct {
+            color: #15803d;
+            border-bottom-color: #15803d;
+        }
+        .wrong {
+            color: #b91c1c;
+            border-bottom-color: #b91c1c;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-12 px-4">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-indigo-600 p-6">
+            <h1 class="text-2xl font-bold text-white text-center">Vocabulary Practice: The Thylacine</h1>
+            <p class="text-indigo-100 text-center mt-2">Click a word, then click a blank space to fill it.</p>
+        </div>
+
+        <div class="p-8">
+            <!-- Word Bank -->
+            <div id="word-bank" class="flex flex-wrap gap-3 mb-8 justify-center">
+                <!-- Words will be injected here -->
+            </div>
+
+            <!-- Quiz Content -->
+            <div id="quiz-container" class="space-y-6 text-lg leading-relaxed text-slate-700">
+                <p>1. Unlike placental mammals, the Thylacine was a <span class="blank" data-answer="marsupial"></span>, meaning its young developed inside a protective <span class="blank" data-answer="pouch"></span>.</p>
+                
+                <p>2. Because it hunted primarily at night, scientists classify this animal as <span class="blank" data-answer="nocturnal"></span>.</p>
+                
+                <p>3. The Thylacine was strictly <span class="blank" data-answer="carnivorous"></span>; its anatomy allowed its stomach to <span class="blank" data-answer="distend"></span> to accommodate massive amounts of meat in one sitting.</p>
+                
+                <p>4. The arrival of <span class="blank" data-answer="dingoes"></span> on the mainland is believed to have contributed to the early decline of the species there.</p>
+                
+                <p>5. In Tasmania, a relentless bounty <span class="blank" data-answer="campaign"></span> was launched by farmers, which led to the systematic <span class="blank" data-answer="extermination"></span> of the population.</p>
+                
+                <p>6. Sadly, the <span class="blank" data-answer="demise"></span> of the species was finalized when the last known individual died in a Hobart zoo in 1936.</p>
+            </div>
+
+            <div class="mt-10 flex flex-col items-center gap-4">
+                <div id="feedback" class="hidden font-bold text-lg"></div>
+                <div class="flex gap-4">
+                    <button id="check-btn" class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">Check Answers</button>
+                    <button id="reset-btn" class="px-8 py-3 bg-slate-200 text-slate-700 rounded-lg font-semibold hover:bg-slate-300 transition">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const words = ['marsupial', 'pouch', 'nocturnal', 'carnivorous', 'distend', 'dingoes', 'campaign', 'extermination', 'demise'];
+        let selectedWord = null;
+
+        const wordBank = document.getElementById('word-bank');
+        const blanks = document.querySelectorAll('.blank');
+        const checkBtn = document.getElementById('check-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const feedback = document.getElementById('feedback');
+
+        // Initialize Word Bank
+        function initWordBank() {
+            wordBank.innerHTML = '';
+            // Shuffle words
+            [...words].sort(() => Math.random() - 0.5).forEach(word => {
+                const div = document.createElement('div');
+                div.className = 'word-bank-item px-4 py-2 border-2 border-slate-200 rounded-lg bg-white font-medium text-slate-700';
+                div.textContent = word;
+                div.onclick = () => selectWord(div);
+                wordBank.appendChild(div);
+            });
+        }
+
+        function selectWord(element) {
+            document.querySelectorAll('.word-bank-item').forEach(item => item.classList.remove('selected'));
+            if (selectedWord === element.textContent) {
+                selectedWord = null;
+            } else {
+                selectedWord = element.textContent;
+                element.classList.add('selected');
+            }
+        }
+
+        // Handle Filling Blanks
+        blanks.forEach(blank => {
+            blank.onclick = () => {
+                if (selectedWord) {
+                    blank.textContent = selectedWord;
+                    // Reset selection
+                    selectedWord = null;
+                    document.querySelectorAll('.word-bank-item').forEach(item => item.classList.remove('selected'));
+                } else if (blank.textContent !== '') {
+                    // Clear if clicked without a selected word
+                    blank.textContent = '';
+                    blank.classList.remove('correct', 'wrong');
+                }
+            };
+        });
+
+        // Check Logic
+        checkBtn.onclick = () => {
+            let correctCount = 0;
+            let totalFilled = 0;
+
+            blanks.forEach(blank => {
+                if (blank.textContent) totalFilled++;
+                
+                if (blank.textContent === blank.dataset.answer) {
+                    blank.classList.add('correct');
+                    blank.classList.remove('wrong');
+                    correctCount++;
+                } else if (blank.textContent !== '') {
+                    blank.classList.add('wrong');
+                    blank.classList.remove('correct');
+                }
+            });
+
+            feedback.classList.remove('hidden');
+            if (correctCount === words.length) {
+                feedback.textContent = "Perfect! You've mastered the Thylacine vocabulary.";
+                feedback.className = "text-green-600 font-bold";
+            } else {
+                feedback.textContent = `You got ${correctCount} out of ${words.length} correct.`;
+                feedback.className = "text-orange-600 font-bold";
+            }
+        };
+
+        // Reset Logic
+        resetBtn.onclick = () => {
+            blanks.forEach(blank => {
+                blank.textContent = '';
+                blank.classList.remove('correct', 'wrong');
+            });
+            feedback.classList.add('hidden');
+            selectedWord = null;
+            initWordBank();
+        };
+
+        initWordBank();
+    </script>
+</body>
+</html>
